@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 무작위성과 키 파생 종이 실습지</title>
+<style>
+:root{color-scheme:light;--paper:#f3f1ea;--grid:#d9dde6;--ink:#16284a;--ink2:#4a5a78;--line:#2a4274;--panel:#fbfaf6;
+--ok:#1d6b45;--okbg:#e3f1e8;--ng:#a8401c;--ngbg:#f8e9df;--hl:#fff3b8;--done:#c9d6ea;
+--mono:Consolas,"D2Coding","Cascadia Mono",monospace;--sans:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:var(--sans);color:var(--ink);font-size:15px;line-height:1.6;background-color:var(--paper);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.sheet{max-width:1080px;margin:0 auto;padding:20px 16px 70px}
+code,.mono{font-family:var(--mono)}
+code{background:#e8ebf2;border-radius:3px;padding:1px 5px;font-size:13.5px}
+h1{margin:0 0 4px;font-size:25px;letter-spacing:-.5px}
+h2{font-size:19px;margin:0}
+h3{font-size:15px;margin:0}
+.small{font-size:13px;color:var(--ink2)}
+:focus-visible{outline:3px solid var(--ng);outline-offset:1px}
+.titleblock{display:grid;grid-template-columns:1fr auto;border:2.5px solid var(--ink);background:var(--panel)}
+.titleblock .name{padding:14px 18px;border-right:2.5px solid var(--ink)}
+.titleblock table{border-collapse:collapse;font-size:12.5px;height:100%}
+.titleblock td{border-bottom:1px solid var(--ink);padding:4px 12px}
+.titleblock tr:last-child td{border-bottom:0}
+.titleblock td:first-child{border-right:1px solid var(--ink);color:var(--ink2);white-space:nowrap}
+.tools{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:6px 10px;
+border:2px solid var(--ink);background:var(--panel);box-shadow:0 3px 8px rgba(22,40,74,.22)}
+.tools .prog{font-family:var(--mono);font-weight:700;font-size:13px;margin-right:auto}
+.btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:700;padding:5px 12px;cursor:pointer}
+.btn:hover{background:var(--hl)}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.panel{background:var(--panel);border:2px solid var(--ink);margin-top:20px}
+.panel>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding:9px 14px;background:#e9edf5}
+.panel>.body{padding:14px}
+.tag{font-family:var(--mono);font-size:12px;font-weight:700;border:1.5px solid var(--ink);padding:1px 8px;background:#fff;white-space:nowrap}
+.where{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:3px;color:#fff;white-space:nowrap}
+.w-you{background:#20304f}.w-atk{background:#8a2f1b}.w-def{background:#2c6a78}.w-quiz{background:#6b5a1e}
+.rules{margin:0 0 10px;padding-left:20px;font-size:13.5px}
+.refs{display:grid;gap:10px}
+.cap{font-size:12.5px;font-weight:700;color:var(--ink2);margin:8px 0 3px}
+.cap:first-child{margin-top:0}
+.scroll{overflow-x:auto}
+.scroll+.scroll{margin-top:8px}
+table.t{border-collapse:collapse;background:#fff;font-size:13.5px}
+table.t th,table.t td{border:1px solid #9aa6bd;padding:4px 7px;text-align:center;vertical-align:middle}
+table.t th{background:#e9edf5;font-size:12.5px;white-space:nowrap}
+table.t td{font-family:var(--mono)}
+table.t td:first-child{font-family:var(--sans);font-size:13px;white-space:nowrap}
+table.ref td,table.ref th{padding:2px 6px}
+table.tiny td,table.tiny th{font-size:12px;padding:2px 4px}
+table.xor td,table.xor th{padding:1px 0;width:26px;font-size:12.5px;font-family:var(--mono)}
+table.xor td:first-child{font-family:var(--mono);background:#e9edf5}
+table.xor tr:nth-child(4n) td{border-bottom:2px solid var(--ink2)}
+table.xor td:nth-child(4n+1),table.xor th:nth-child(4n+1){border-right:2px solid var(--ink2)}
+.part{margin-top:26px}
+.part>.ph{border:2px solid var(--ink);background:var(--ink);color:#fff;padding:7px 14px}
+.part>.ph p{margin:2px 0 0;font-size:13px;color:#d5deee}
+.part>.ph code{background:#33466e;color:#fff}
+.step{border:2px solid var(--ink);border-top:0;background:#fff}
+.step .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 12px;border-bottom:1.5px solid var(--ink);background:#f1f3f8}
+.step.done .hd{background:var(--done)}
+.step .no{font-family:var(--mono);font-weight:700}
+.step .ttl{font-weight:700;flex:1;min-width:140px}
+.step .st{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ok);visibility:hidden}
+.step.done .st{visibility:visible}
+.step .bd{padding:9px 12px 12px}
+.step ol{margin:0 0 8px;padding-left:22px;font-size:14px}
+.see{margin-top:8px;border-left:5px solid var(--ok);background:var(--okbg);padding:6px 10px;font-size:13.5px;display:none}
+.see b.l{color:var(--ok);font-size:12.5px;display:block}
+.step.done .see,body.reveal .see{display:block}
+input.b{font-family:var(--mono);font-size:15px;font-weight:700;text-align:center;padding:3px 2px;border:1.5px solid var(--line);
+background:var(--hl);color:var(--ink);border-radius:0;max-width:100%}
+input.b.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+input.b.ng{background:var(--ngbg);border-color:var(--ng);color:var(--ng)}
+input.b::placeholder{color:#b9884a;font-weight:400}
+.foot{margin-top:22px;font-size:13px;color:var(--ink2)}
+@media (max-width:760px){.titleblock{grid-template-columns:1fr}.titleblock .name{border-right:0;border-bottom:2.5px solid var(--ink)}}
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff;font-size:10.5pt;line-height:1.45}
+  .sheet{max-width:none;padding:0}
+  .tools,.st{display:none!important}
+  .panel,.step,.titleblock,.part>.ph{box-shadow:none;break-inside:avoid}
+  .part>.ph{background:#fff;color:var(--ink);border-bottom:2px solid var(--ink)}
+  .part>.ph p{color:var(--ink2)}
+  .part{break-before:auto;margin-top:14pt}
+  .panel>header,.step .hd,table.t th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .step.done .hd{background:#eee!important}
+  input.b,input.b.ok,input.b.ng{background:#fff!important;border:1px solid #000;color:#000;height:20pt;font-size:11pt}
+  input.b::placeholder{color:transparent}
+  body.reveal input.b::placeholder{color:#666}
+  .see{display:none!important}
+  .scroll{overflow:visible}
+  table.t{font-size:9.5pt}
+  table.xor td,table.xor th{width:17pt;font-size:8.5pt}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="titleblock">
+  <div class="name">
+    <h1>10. 무작위성과 키 파생 <span class="small">종이 실습지</span></h1>
+    <div>흔한 난수 생성기의 다음 출력을 맞히고 상수까지 복구한다. 그리고 비밀 하나에서 용도별 키를 뽑아낸다.</div>
+  </div>
+  <table><tr><td>대응 자료</td><td>DAY 12 무작위성, DAY 13 키 파생 (<code>python/day12_randomness.py</code>, <code>day13_hkdf.py</code>)</td></tr><tr><td>책</td><td>《리얼월드 암호학》 8장 무작위성과 비밀</td></tr><tr><td>준비물</td><td>펜, 종이 또는 인쇄한 <code>worksheet.html</code></td></tr><tr><td>소요 시간</td><td>약 45분</td></tr><tr><td>이름 / 날짜</td><td>&nbsp;</td></tr></table>
+</div>
+<div class="tools">
+  <span class="prog" id="prog"></span>
+  <button class="btn" id="bgrade" type="button" aria-pressed="true">채점 표시</button>
+  <button class="btn" id="bshow" type="button" aria-pressed="false">정답 비춰 보기</button>
+  <button class="btn" id="bclear" type="button">모두 지우기</button>
+  <button class="btn" id="bprint" type="button">인쇄 (A4)</button>
+</div>
+<section class="panel">
+  <header><span class="tag">커닝 페이퍼</span><h2>표기 규칙과 참고표</h2><span class="small">계산하는 내내 펴 둔다</span></header>
+  <div class="body"><ol class="rules"><li><b>a mod n</b>: a를 n으로 나눈 나머지. 배수표에서 a를 넘지 않는 가장 큰 배수를 찾아 뺀다. 음수가 나오면 n을 더한다.</li><li><b>곱할 때마다 나머지를 구한다.</b> 숫자가 커지기 전에 줄여도 결과는 같다.</li><li><b>나눗셈은 역수를 곱한다.</b> a ÷ b mod n = a × (b의 역수) mod n. 역수는 역수표에서 찾는다.</li><li>숫자는 전부 <b>16진수 두 글자</b>로 적는다. 두 글자가 1바이트(8비트)이고, 앞 글자와 뒤 글자가 각각 4비트다.</li><li>Part A는 10진수, Part B는 16진수(TH8)를 쓴다.</li></ol><div class="refs"><div><div class="cap">17의 배수 (1~10배)</div><div class="scroll"><table class="t ref tiny"><thead><tr><th>×</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><td>17</td><td>17</td><td>34</td><td>51</td><td>68</td><td>85</td><td>102</td><td>119</td><td>136</td><td>153</td><td>170</td></tr></tbody></table></div></div><div><div class="cap">mod 17 역수표 (a × 역수 mod 17 = 1)</div><div class="scroll"><table class="t ref tiny"><thead><tr><th>a</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th></tr></thead><tbody><tr><td>a의 역수</td><td>1</td><td>9</td><td>6</td><td>13</td><td>7</td><td>3</td><td>5</td><td>15</td><td>2</td><td>12</td><td>14</td><td>10</td><td>4</td><td>11</td><td>8</td><td>16</td></tr></tbody></table></div></div><div><div class="cap">글자 → 16진수 (ASCII)</div><div class="scroll"><table class="t ref tiny"><thead><tr><th>글자</th><th><code>E</code></th><th><code>M</code></th></tr></thead><tbody><tr><td>16진</td><td>45</td><td>4D</td></tr></tbody></table></div></div><div><div class="cap">S-box 치환표 (4비트, 경량 암호 PRESENT의 실제 S-box)</div><div class="scroll"><table class="t ref"><thead><tr><th>입력</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><td>출력</td><td>C</td><td>5</td><td>6</td><td>B</td><td>9</td><td>0</td><td>A</td><td>D</td><td>3</td><td>E</td><td>F</td><td>8</td><td>4</td><td>7</td><td>1</td><td>2</td></tr></tbody></table></div></div><div><div class="cap">XOR 표 (행 글자 ⊕ 열 글자). 같은 글자끼리는 0, 0과 하면 그대로</div><div class="scroll"><table class="t ref xor"><thead><tr><th>⊕</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><td><b>0</b></td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr><tr><td><b>1</b></td><td>1</td><td>0</td><td>3</td><td>2</td><td>5</td><td>4</td><td>7</td><td>6</td><td>9</td><td>8</td><td>B</td><td>A</td><td>D</td><td>C</td><td>F</td><td>E</td></tr><tr><td><b>2</b></td><td>2</td><td>3</td><td>0</td><td>1</td><td>6</td><td>7</td><td>4</td><td>5</td><td>A</td><td>B</td><td>8</td><td>9</td><td>E</td><td>F</td><td>C</td><td>D</td></tr><tr><td><b>3</b></td><td>3</td><td>2</td><td>1</td><td>0</td><td>7</td><td>6</td><td>5</td><td>4</td><td>B</td><td>A</td><td>9</td><td>8</td><td>F</td><td>E</td><td>D</td><td>C</td></tr><tr><td><b>4</b></td><td>4</td><td>5</td><td>6</td><td>7</td><td>0</td><td>1</td><td>2</td><td>3</td><td>C</td><td>D</td><td>E</td><td>F</td><td>8</td><td>9</td><td>A</td><td>B</td></tr><tr><td><b>5</b></td><td>5</td><td>4</td><td>7</td><td>6</td><td>1</td><td>0</td><td>3</td><td>2</td><td>D</td><td>C</td><td>F</td><td>E</td><td>9</td><td>8</td><td>B</td><td>A</td></tr><tr><td><b>6</b></td><td>6</td><td>7</td><td>4</td><td>5</td><td>2</td><td>3</td><td>0</td><td>1</td><td>E</td><td>F</td><td>C</td><td>D</td><td>A</td><td>B</td><td>8</td><td>9</td></tr><tr><td><b>7</b></td><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td><td>F</td><td>E</td><td>D</td><td>C</td><td>B</td><td>A</td><td>9</td><td>8</td></tr><tr><td><b>8</b></td><td>8</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td><b>9</b></td><td>9</td><td>8</td><td>B</td><td>A</td><td>D</td><td>C</td><td>F</td><td>E</td><td>1</td><td>0</td><td>3</td><td>2</td><td>5</td><td>4</td><td>7</td><td>6</td></tr><tr><td><b>A</b></td><td>A</td><td>B</td><td>8</td><td>9</td><td>E</td><td>F</td><td>C</td><td>D</td><td>2</td><td>3</td><td>0</td><td>1</td><td>6</td><td>7</td><td>4</td><td>5</td></tr><tr><td><b>B</b></td><td>B</td><td>A</td><td>9</td><td>8</td><td>F</td><td>E</td><td>D</td><td>C</td><td>3</td><td>2</td><td>1</td><td>0</td><td>7</td><td>6</td><td>5</td><td>4</td></tr><tr><td><b>C</b></td><td>C</td><td>D</td><td>E</td><td>F</td><td>8</td><td>9</td><td>A</td><td>B</td><td>4</td><td>5</td><td>6</td><td>7</td><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><td><b>D</b></td><td>D</td><td>C</td><td>F</td><td>E</td><td>9</td><td>8</td><td>B</td><td>A</td><td>5</td><td>4</td><td>7</td><td>6</td><td>1</td><td>0</td><td>3</td><td>2</td></tr><tr><td><b>E</b></td><td>E</td><td>F</td><td>C</td><td>D</td><td>A</td><td>B</td><td>8</td><td>9</td><td>6</td><td>7</td><td>4</td><td>5</td><td>2</td><td>3</td><td>0</td><td>1</td></tr><tr><td><b>F</b></td><td>F</td><td>E</td><td>D</td><td>C</td><td>B</td><td>A</td><td>9</td><td>8</td><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td></tr></tbody></table></div></div></div><p class="small" style="margin:8px 0 0"><b>TH8 압축 절차 (한 블록):</b> ① h⊕m → ② S-box → ③ 섞기 → ④ S-box → ⑤ 섞기 → ⑥ ⑤ ⊕ 들어온 h = 새 h</p><p class="small" style="margin:8px 0 0"><b>TH8 전체:</b> h = <code>5A</code>에서 시작 → 블록을 차례로 압축 → 마지막 블록은 길이(블록 개수) → 끝난 h가 해시</p></div>
+</section>
+<div class="part"><div class="ph"><h2>Part A. 예측 가능한 난수</h2><p>흔한 난수 생성기의 모양이다: 다음 수 = (5 × 지금 수 + 3) mod 17. 고르게 보이는 것과 예측할 수 없는 것은 다르다.</p></div><section class="step"><div class="hd"><span class="no">10-1</span><span class="where w-you">직접 조작</span><span class="ttl">난수 생성기를 돌린다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>시드는 7이다. (5 × 7 + 3) mod 17을 계산해 첫 출력을 적는다.</li><li>방금 출력을 다시 넣어 다음 출력을 구한다. 네 번 반복한다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>출력 1</th><th>출력 2</th><th>출력 3</th><th>출력 4</th></tr></thead><tbody><tr><td><input class="b" data-a="4" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="6" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="16" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="15" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>출력 = 4, 6, 16, 15. 겉보기에는 규칙이 없어 보인다.</div></div></section><section class="step"><div class="hd"><span class="no">10-2</span><span class="where w-atk">공격자 역할</span><span class="ttl">다음 출력을 예측한다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>공격자다. 생성기의 식을 알고, 출력 4(15)만 봤다.</li><li>출력 5를 계산한다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>출력 4</th><th>출력 5 예측</th></tr></thead><tbody><tr><td>15</td><td><input class="b" data-a="10" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>출력 5 = <code>10</code>. 출력 하나가 곧 내부 상태 전부라서 그 뒤가 모두 정해진다.</div></div></section><section class="step"><div class="hd"><span class="no">10-3</span><span class="where w-atk">공격자 역할</span><span class="ttl">식의 상수까지 알아낸다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>이번에는 곱하는 수와 더하는 수를 모른다. 출력 1, 2, 3(4, 6, 16)만 봤다.</li><li>곱하는 수 = (출력3 − 출력2) ÷ (출력2 − 출력1) mod 17. 나눗셈은 역수표로 한다. 음수면 17을 더한다.</li><li>더하는 수 = (출력2 − 곱하는 수 × 출력1) mod 17.</li></ol><div class="cap">모두 mod 17</div><div class="scroll"><table class="t "><thead><tr><th>출력3 − 출력2</th><th>출력2 − 출력1</th><th>그 역수</th><th>곱하는 수</th><th>더하는 수</th></tr></thead><tbody><tr><td><input class="b" data-a="10" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="2" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="9" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="5" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>곱하는 수 = <code>5</code>, 더하는 수 = <code>3</code>. 출력 세 개로 생성기 전체를 복제했다.</div></div></section><section class="step"><div class="hd"><span class="no">10-4</span><span class="where w-quiz">확인 문제</span><span class="ttl">시드가 좁으면 생기는 일</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>어떤 프로그램이 '지금이 몇 시인가(0~23)'를 시드로 썼다. 공격자가 시험해야 할 시드 후보의 수를 적는다.</li><li>시드가 256비트 무작위 값일 때의 후보 수를 2의 거듭제곱으로 적는다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>시드</th><th>후보 수</th></tr></thead><tbody><tr><td>시각 (시)</td><td><input class="b" data-a="24" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>256비트 난수</td><td><input class="b" data-a="2^256" size="5" style="width:calc(5ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>24개와 2^256개. 생성기가 아무리 좋아도 시드가 좁으면 전부 넣어 볼 수 있다.</div></div></section></div><div class="part"><div class="ph"><h2>Part B. 비밀 하나에서 키 여러 개</h2><p>04의 디피-헬먼으로 얻은 공유 비밀은 2였다. 이것을 그대로 키로 쓰지 않고, 용도별 키를 뽑아낸다.</p></div><section class="step"><div class="hd"><span class="no">10-5</span><span class="where w-you">직접 조작</span><span class="ttl">추출: 비밀을 고른 값으로 만든다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>솔트 <code>99</code>와 공유 비밀 <code>02</code>를 TH8로 해시한다. 블록 <code>99 02</code>와 길이 블록 <code>02</code>다.</li><li>결과가 중간 키 PRK다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>블록</th><th>들어온 h</th><th>m</th><th>① h⊕m</th><th>② S-box</th><th>③ 섞기</th><th>④ S-box</th><th>⑤ 섞기</th><th>⑥ ⊕h = 새 h</th></tr></thead><tbody><tr><td>1 · 솔트</td><td>5A</td><td>99</td><td><input class="b" data-a="C3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="4B" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="BF" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="82" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="2A" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="70" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>2 · 비밀</td><td><input class="b" data-a="70" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>02</td><td><input class="b" data-a="72" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="D6" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="6B" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="A8" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="82" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="F2" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>3 · 길이</td><td><input class="b" data-a="F2" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>02</td><td><input class="b" data-a="F0" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="2C" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="CE" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="41" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="15" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="E7" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>PRK = <code>E7</code></div></div></section><section class="step"><div class="hd"><span class="no">10-6</span><span class="where w-you">직접 조작</span><span class="ttl">확장: 용도 라벨을 붙여 키를 뽑는다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>암호화 키 = TH8(PRK, <code>E</code>). 블록 <code>PRK, 45</code>와 길이 블록 <code>02</code>다.</li><li>인증 키 = TH8(PRK, <code>M</code>). 블록 1은 같으므로 블록 2부터 계산한다.</li></ol><div class="cap">암호화 키 (라벨 E)</div><div class="scroll"><table class="t "><thead><tr><th>블록</th><th>들어온 h</th><th>m</th><th>① h⊕m</th><th>② S-box</th><th>③ 섞기</th><th>④ S-box</th><th>⑤ 섞기</th><th>⑥ ⊕h = 새 h</th></tr></thead><tbody><tr><td>1 · PRK</td><td>5A</td><td>E7</td><td><input class="b" data-a="BD" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="87" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="7F" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="D2" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="2F" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="75" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>2 · 용도 <code>E</code></td><td><input class="b" data-a="75" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>45</td><td><input class="b" data-a="30" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="BC" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="C7" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="4D" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="D9" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="AC" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>3 · 길이</td><td><input class="b" data-a="AC" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>02</td><td><input class="b" data-a="AE" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="F1" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="1E" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="51" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="14" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="B8" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="cap">인증 키 (라벨 M, 블록 2부터)</div><div class="scroll"><table class="t "><thead><tr><th>블록</th><th>들어온 h</th><th>m</th><th>① h⊕m</th><th>② S-box</th><th>③ 섞기</th><th>④ S-box</th><th>⑤ 섞기</th><th>⑥ ⊕h = 새 h</th></tr></thead><tbody><tr><td>2 · 용도 <code>M</code></td><td><input class="b" data-a="75" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>4D</td><td><input class="b" data-a="38" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="B3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="38" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="B3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="38" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="4D" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>3 · 길이</td><td><input class="b" data-a="4D" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td>02</td><td><input class="b" data-a="4F" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="92" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="2B" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="68" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="8E" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td><td><input class="b" data-a="C3" size="2" style="width:calc(2ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>암호화 키 = <code>B8</code>, 인증 키 = <code>C3</code>. 같은 비밀에서 서로 다른 두 키가 나왔다.</div></div></section><section class="step"><div class="hd"><span class="no">10-7</span><span class="where w-quiz">확인 문제</span><span class="ttl">키 분리의 효과를 확인한다</span><span class="st">✔ 통과</span></div><div class="bd"><ol><li>공격자가 암호화 키를 알아냈다. 그것으로 인증 키를 계산할 수 있는지 적는다.</li><li>양쪽이 같은 PRK와 같은 라벨을 쓰면 같은 키가 나오는지 적는다.</li></ol><div class="scroll"><table class="t "><thead><tr><th>질문</th><th>답 (예/아니오)</th></tr></thead><tbody><tr><td>암호화 키에서 인증 키를 구할 수 있는가?</td><td><input class="b" data-a="아니오|아니요|다르다|X|N" size="6" style="width:calc(6ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr><tr><td>같은 PRK와 라벨이면 양쪽이 같은 키를 얻는가?</td><td><input class="b" data-a="예|네|같다|O|Y" size="4" style="width:calc(4ch + 16px)" autocomplete="off" spellcheck="false" aria-label="빈칸"></td></tr></tbody></table></div><div class="see"><b class="l">보여야 하는 것</b>해시는 거꾸로 갈 수 없으므로 한 키가 새도 PRK와 다른 키는 안전하다. 통신 양쪽은 같은 입력으로 같은 키를 얻는다.</div></div></section></div>
+<p class="foot">노란 칸에 값을 적으면 바로 채점된다(초록 = 맞음, 주황 = 다시 계산). 적은 값은 이 브라우저에만 저장된다.
+인쇄하면 빈칸만 있는 종이 실습지가 된다. <span id="pnote" hidden>이 화면에서는 인쇄 단추가 동작하지 않는다. 인쇄하려면 깃허브 레포의 <code>worksheet.html</code>을 내려받아 브라우저로 연다.</span> 계산 과정과 해설은 같은 폴더의 <code>guide.md</code> 체크포인트에 있다.</p>
+</div>
+<script>
+(()=>{
+const ins=[...document.querySelectorAll('input.b')],key='ws:'+location.pathname,$=id=>document.getElementById(id);
+const norm=s=>{s=s.toUpperCase().replace(/\s+/g,'');return /^[0-9A-F]+$/.test(s)?s.replace(/^0+(?=.)/,''):s};
+let saved={},grade=true;
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+ins.forEach((i,n)=>{if(saved[n])i.value=saved[n]});
+const hit=i=>i.dataset.a.split('|').map(norm).includes(norm(i.value));
+function upd(){
+  let ok=0;
+  ins.forEach((i,n)=>{const h=hit(i),raw=i.value.trim();if(h)ok++;
+    i.classList.toggle('ok',grade&&h);
+    i.classList.toggle('ng',grade&&!h&&raw.length>=i.dataset.a.split('|')[0].length);
+    saved[n]=i.value});
+  document.querySelectorAll('.step').forEach(s=>{const q=[...s.querySelectorAll('input.b')];s.classList.toggle('done',grade&&q.length>0&&q.every(hit))});
+  $('prog').textContent='맞은 칸 '+ok+' / '+ins.length;
+  try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}
+}
+ins.forEach((i,n)=>{i.addEventListener('input',upd);
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'&&ins[n+1]){ins[n+1].focus();e.preventDefault()}})});
+$('bgrade').onclick=e=>{grade=!grade;e.target.setAttribute('aria-pressed',grade);upd()};
+$('bshow').onclick=e=>{const on=document.body.classList.toggle('reveal');e.target.setAttribute('aria-pressed',on);
+  ins.forEach(i=>i.placeholder=on?i.dataset.a.split('|')[0]:'')};
+let armed=0;
+$('bclear').onclick=e=>{if(!armed){armed=1;e.target.textContent='한 번 더 누르면 지운다';setTimeout(()=>{armed=0;e.target.textContent='모두 지우기'},3000);return}
+  armed=0;e.target.textContent='모두 지우기';ins.forEach(i=>i.value='');upd()};
+let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+if(framed){$('bprint').hidden=true;$('pnote').hidden=false}
+$('bprint').onclick=()=>window.print();
+upd();
+})();
+</script>
+</body>
+</html>
